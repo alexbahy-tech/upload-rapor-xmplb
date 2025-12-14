@@ -1,0 +1,115 @@
+<div class="header">
+    <div class="logo-container">
+      <img src="https://i.ibb.co.com/PGnXwB7S/pusat-data-nilai.png" alt="Pusat Data Nilai Logo">
+    </div>
+    </div>
+<script>
+/* ------------------------------------------ */
+/* assets/js/upload.js (Client-side Logic) */
+/* ------------------------------------------ */
+
+// (4) Pisahkan logic JS dari HTML dan tambahkan komentar
+document.addEventListener('DOMContentLoaded', loadStudentDropdown);
+document.getElementById('uploadForm').addEventListener('submit', handleFormSubmit);
+
+/**
+ * Memuat daftar nama siswa dari Google Sheet melalui Apps Script.
+ */
+function loadStudentDropdown() {
+  google.script.run
+    .withSuccessHandler(populateDropdown)
+    .withFailureHandler(onLoadFailure)
+    .getStudentNamesForDropdown();
+}
+
+/**
+ * Mengisi elemen dropdown dengan nama-nama siswa yang berhasil dimuat.
+ * @param {string[]} studentNames - Array nama siswa.
+ */
+function populateDropdown(studentNames) {
+  const select = document.getElementById('studentName');
+  const loading = document.getElementById('loading');
+  const form = document.getElementById('uploadForm');
+  
+  loading.style.display = 'none';
+  form.style.display = 'block';
+
+  select.innerHTML = '<option value="" disabled selected>Pilih salah satu siswa</option>';
+  if (studentNames.length === 0) {
+    select.innerHTML += '<option value="" disabled>Tidak ada siswa ditemukan di database.</option>';
+    return;
+  }
+  
+  studentNames.forEach(name => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+  });
+
+  document.getElementById('statusMessage').style.display = 'block';
+}
+
+/**
+ * Menangani kegagalan saat memuat data siswa.
+ * @param {Error} error - Objek Error dari Apps Script.
+ */
+function onLoadFailure(error) {
+  const loading = document.getElementById('loading');
+  loading.className = 'message error';
+  loading.innerHTML = ` ❌  Gagal memuat data siswa: ${error.message}`;
+}
+
+/**
+ * Menangani pengiriman form upload.
+ * @param {Event} e - Event submit.
+ */
+function handleFormSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const statusDiv = document.getElementById('statusMessage');
+  const button = document.getElementById('submitBtn');
+
+  // Tampilkan status memproses
+  statusDiv.className = 'message loading';
+  statusDiv.innerHTML = 'Memproses... Harap tunggu.';
+  statusDiv.style.display = 'block';
+  button.disabled = true;
+
+  // Panggil fungsi Apps Script
+  google.script.run
+    .withSuccessHandler(onSuccess)
+    .withFailureHandler(onFailure)
+    .uploadFile(form);
+}
+
+/**
+ * Menangani keberhasilan upload file.
+ * @param {Object} result - Objek hasil dari Apps Script.
+ */
+function onSuccess(result) {
+  const statusDiv = document.getElementById('statusMessage');
+  const button = document.getElementById('submitBtn');
+  
+  statusDiv.className = 'message success';
+  statusDiv.innerHTML = ` ✅  **Sukses!** File **${result.fileName}** telah diupload ke folder **${result.folderName}**.`;
+  button.disabled = false;
+  document.getElementById('uploadForm').reset();
+  
+  // Muat ulang dropdown untuk memastikan data terbaru (meski tidak selalu diperlukan pada halaman upload)
+  loadStudentDropdown(); 
+}
+
+/**
+ * Menangani kegagalan upload file.
+ * @param {Error} error - Objek Error dari Apps Script.
+ */
+function onFailure(error) {
+  const statusDiv = document.getElementById('statusMessage');
+  const button = document.getElementById('submitBtn');
+  
+  statusDiv.className = 'message error';
+  statusDiv.innerHTML = ` ❌  **Gagal Upload:** ${error.message}`;
+  button.disabled = false;
+}
+</script>

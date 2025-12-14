@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        /* Base Styles and Colors */
+        :root {
+            --primary-color: #007bff; 
+            --secondary-color: #28a745; 
+            --accent-color: #5a6268; 
+            --bg-color: #f8f9fa; 
+            --card-bg: #ffffff; 
+            --border-color: #dee2e6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e0f7fa 0%, #c8e6c9 100%); 
+        }
+        .container { 
+            max-width: 900px; 
+            margin: 40px auto; 
+            padding: 20px; 
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        /* Header/Logo */
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .logo-container img {
+            max-width: 80px;
+            height: auto;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background: #ffffff; 
+            padding: 5px;
+        }
+        .header h2 {
+            color: #dc3545; /* Red for Admin */
+            margin: 5px 0 2px 0;
+            font-size: 1.8em;
+        }
+        .header h3 {
+            color: var(--secondary-color);
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap; 
+            margin-bottom: 25px;
+            background-color: var(--primary-color); 
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .nav a {
+            padding: 8px 15px;
+            text-decoration: none;
+            color: white; 
+            font-weight: 600;
+            transition: background-color 0.3s;
+            border-radius: 6px;
+            margin: 5px;
+        }
+        .nav a:hover {
+            background-color: #0056b3; 
+        }
+
+        /* Content Sections */
+        .section { 
+            margin-top: 30px; 
+            padding: 25px; 
+            border: 1px solid #ced4da; 
+            border-radius: 6px; 
+            background-color: #f8f9fa;
+        }
+        .section h3 {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        /* Form Elements & Buttons */
+        input[type="text"] { 
+            width: 100%; 
+            padding: 10px; 
+            margin: 5px 0 15px 0; 
+            border: 1px solid var(--border-color); 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 10px;
+        }
+        button {
+            padding: 10px 15px; 
+            margin-top: 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        button.primary { background-color: var(--secondary-color); color: white; }
+        button.primary:hover { background-color: #218838; }
+        button.danger { background-color: #dc3545; color: white; }
+        button.danger:hover { background-color: #c82333; }
+
+        /* Messages/Status */
+        .message { padding: 10px; margin-top: 15px; border-radius: 4px; font-weight: bold; display: none; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .container { 
+                margin: 20px 10px; 
+            }
+            .card {
+                padding: 20px;
+            }
+            .nav a {
+                flex-grow: 1; 
+                text-align: center;
+                margin: 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="logo-container">
+                    <img src="https://i.ibb.co.com/PGnXwB7S/pusat-data-nilai.png" alt="Pusat Data Nilai Logo">
+                </div>
+                <h2>Manajemen Data Siswa</h2>
+                <h3>Kelas X Akuntansi dan Keuangan Lembaga</h3>
+            </div>
+        
+            <div class="nav">
+                <a href="<?= ScriptApp.getService().getUrl() ?>?page=upload">UPLOAD FILE</a> 
+                <a href="<?= ScriptApp.getService().getUrl() ?>?page=review">REVIEW FILE</a> 
+                <a href="<?= ScriptApp.getService().getUrl() ?>?page=manage">MANAJEMEN SISWA</a>
+            </div>
+
+            <div class="section">
+                <h3>➕ Tambah Siswa Baru</h3>
+                <p style="color: var(--accent-color); font-size: 0.9em;">Siswa baru akan ditambahkan ke database (Sheet) dan folder Drive individu akan dibuat otomatis.</p>
+                <form id="addStudentForm">
+                    <label for="newStudentName">Nama Lengkap Siswa:</label>
+                    <input type="text" id="newStudentName" name="studentName" required placeholder="Contoh: Nama Siswa Baru">
+
+                    <label for="newStudentClass">Kelas Siswa:</label>
+                    <input type="text" id="newStudentClass" name="studentClass" required placeholder="Contoh: X Akuntansi dan Keuangan Lembaga">
+
+                    <button type="submit" class="primary" id="addBtn">Tambahkan & Buat Folder</button>
+                </form>
+                <div id="addStatus" class="message"></div>
+            </div>
+
+            <div class="section" style="margin-top: 20px;">
+                <h3>🗑️ Hapus Siswa</h3>
+                <p style="color: #dc3545; font-weight: 600;">**Peringatan:** Ini hanya menghapus dari database (Google Sheet), folder di Drive **TIDAK** otomatis terhapus.</p>
+                <form id="deleteStudentForm">
+                    <label for="delStudentName">Nama Siswa yang Akan Dihapus:</label>
+                    <input type="text" id="delStudentName" name="delStudentName" required placeholder="Contoh: YULISA SURIALE">
+
+                    <button type="submit" class="danger" id="deleteBtn">Hapus dari Database</button>
+                </form>
+                <div id="deleteStatus" class="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('addStudentForm').addEventListener('submit', handleAddSubmit);
+        document.getElementById('deleteStudentForm').addEventListener('submit', handleDeleteSubmit);
+
+        // --- Fungsi Tambah Siswa ---
+        function handleAddSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const statusDiv = document.getElementById('addStatus');
+            const button = document.getElementById('addBtn');
+
+            statusDiv.className = 'message';
+            statusDiv.innerHTML = 'Memproses...';
+            statusDiv.style.display = 'block';
+            button.disabled = true;
+
+            google.script.run.withSuccessHandler(onAddSuccess).withFailureHandler(onAddFailure).tambahSiswa(form);
+        }
+
+        function onAddSuccess(result) {
+            const statusDiv = document.getElementById('addStatus');
+            const button = document.getElementById('addBtn');
+            statusDiv.className = result.success ? 'message success' : 'message error';
+            statusDiv.innerHTML = result.message;
+            button.disabled = false;
+            document.getElementById('addStudentForm').reset();
+        }
+
+        function onAddFailure(error) {
+            const statusDiv = document.getElementById('addStatus');
+            const button = document.getElementById('addBtn');
+            statusDiv.className = 'message error';
+            statusDiv.innerHTML = `❌ **Gagal:** ${error.message}`;
+            button.disabled = false;
+        }
+
+        // --- Fungsi Hapus Siswa ---
+        function handleDeleteSubmit(e) {
+            e.preventDefault();
+            const studentName = document.getElementById('delStudentName').value.trim();
+            if (!confirm(`Yakin ingin menghapus siswa ${studentName} dari database?`)) return;
+
+            const statusDiv = document.getElementById('deleteStatus');
+            const button = document.getElementById('deleteBtn');
+
+            statusDiv.className = 'message';
+            statusDiv.innerHTML = 'Memproses penghapusan...';
+            statusDiv.style.display = 'block';
+            button.disabled = true;
+
+            google.script.run.withSuccessHandler(onDeleteSuccess).withFailureHandler(onDeleteFailure).hapusSiswa(studentName);
+        }
+
+        function onDeleteSuccess(result) {
+            const statusDiv = document.getElementById('deleteStatus');
+            const button = document.getElementById('deleteBtn');
+            statusDiv.className = result.success ? 'message success' : 'message error';
+            statusDiv.innerHTML = result.message;
+            button.disabled = false;
+            document.getElementById('deleteStudentForm').reset();
+        }
+
+        function onDeleteFailure(error) {
+            const statusDiv = document.getElementById('deleteStatus');
+            const button = document.getElementById('deleteBtn');
+            statusDiv.className = 'message error';
+            statusDiv.innerHTML = `❌ **Gagal:** ${error.message}`;
+            button.disabled = false;
+        }
+    </script>
+</body>
+</html>

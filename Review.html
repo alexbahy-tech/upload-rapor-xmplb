@@ -1,0 +1,149 @@
+<div id="studentTableContainer">
+          <table class="data-table">
+</table>
+        </div>
+        <div id="loading" class="message loading" style="display:block;">Memuat data siswa...</div>
+      </div>
+    </div>
+    
+    <div id="pdf-preview-pane">
+      <div class="preview-header">
+        Preview Dokumen
+        <span class="close-preview" onclick="hidePreview()">×</span>
+      </div>
+      <iframe id="pdf-iframe" src="" frameborder="0"></iframe>
+    </div>
+
+    ```
+
+**Potongan Kode: Review.html (Refactored JavaScript)**
+
+```html
+<script>
+/* ------------------------------------------ */
+/* assets/js/review.js (Client-side Logic) */
+/* ------------------------------------------ */
+// ------------------------------------------
+// PENGATURAN UMUM
+// ------------------------------------------
+document.addEventListener('DOMContentLoaded', loadStudents);
+
+function loadStudents() {
+  google.script.run.withSuccessHandler(displayStudents).getStudentData();
+}
+
+// ------------------------------------------
+// 1. FUNGSI UTAMA DISPLAY SISWA
+// ------------------------------------------
+function displayStudents(students) {
+  document.getElementById('loading').style.display = 'none';
+  const tableBody = document.querySelector('.data-table tbody');
+  tableBody.innerHTML = '';
+
+  if (students.length === 0) {
+    tableBody.innerHTML = '<tr><td colspan="4">Tidak ada data siswa ditemukan.</td></tr>';
+    return;
+  }
+
+  students.forEach(student => {
+    const row = tableBody.insertRow();
+    row.insertCell().textContent = student.name;
+    row.insertCell().textContent = student.class;
+    
+    const reviewCell = row.insertCell();
+    const reviewBtn = document.createElement('button');
+    reviewBtn.textContent = 'Lihat Rapor';
+    reviewBtn.className = 'primary-btn';
+    reviewBtn.onclick = () => openModal(student.name, student.folderId);
+    reviewCell.appendChild(reviewBtn);
+  });
+}
+
+// ------------------------------------------
+// 2. FUNGSI MODAL & PREVIEW PDF (2)
+// ------------------------------------------
+function openModal(studentName, folderId) {
+  document.getElementById('modalStudentName').textContent = studentName;
+  document.getElementById('fileModal').style.display = 'block';
+  document.getElementById('modalFileList').innerHTML = '<p class="loading">Memuat daftar file...</p>';
+  // Tutup preview saat modal dibuka
+  hidePreview(); 
+  
+  google.script.run.withSuccessHandler(displayFiles).getFilesInFolder(folderId);
+}
+
+function closeModal() {
+  document.getElementById('fileModal').style.display = 'none';
+  hidePreview(); // Pastikan preview juga tertutup
+}
+
+// (2) Fungsi untuk menampilkan preview iframe
+function showPreview(fileUrl) {
+  const iframe = document.getElementById('pdf-iframe');
+  const previewPane = document.getElementById('pdf-preview-pane');
+  // Gunakan Google Viewer untuk render PDF yang ringan dan tanpa reload halaman
+  const googleViewerUrl = `https://docs.google.com/gview?url=${encodeURIComponent(fileUrl)}&embedded=true`;
+
+  iframe.src = googleViewerUrl;
+  previewPane.classList.add('show');
+}
+
+// (2) Fungsi untuk menyembunyikan preview
+function hidePreview() {
+  const previewPane = document.getElementById('pdf-preview-pane');
+  previewPane.classList.remove('show');
+  // Bersihkan src setelah transisi selesai (untuk performa)
+  setTimeout(() => {
+    document.getElementById('pdf-iframe').src = '';
+  }, 400); 
+}
+
+// ------------------------------------------
+// 3. FUNGSI DISPLAY DAFTAR FILE DENGAN HOVER PREVIEW
+// ------------------------------------------
+function displayFiles(fileList) {
+  const listDiv = document.getElementById('modalFileList');
+  listDiv.innerHTML = '';
+
+  if (!fileList || fileList.length === 0) {
+    listDiv.textContent = 'Tidak ada file ditemukan di folder ini.';
+    return;
+  }
+
+  // Tambahkan event listener untuk menyembunyikan preview saat mouse keluar dari seluruh daftar file
+  // Ini membantu mencegah preview tetap terbuka saat pengguna meninggalkan area list.
+  listDiv.addEventListener('mouseleave', hidePreview);
+
+  fileList.forEach(file => {
+    const item = document.createElement('div');
+    item.className = 'file-item'; // Menggunakan class baru untuk styling hover (3)
+    
+    // Check if it's a PDF for hover preview
+    const isPdf = file.name.toLowerCase().endsWith('.pdf');
+    
+    const fileLink = document.createElement('a');
+    fileLink.href = file.url;
+    fileLink.textContent = file.name;
+    fileLink.target = '_blank'; // Tetap memungkinkan user membuka di tab baru jika diklik
+    fileLink.title = `Klik untuk membuka file di tab baru`;
+
+    const infoSpan = document.createElement('span');
+    infoSpan.textContent = ` (Updated: ${file.lastUpdated})`;
+    infoSpan.style.fontSize = '0.9em';
+    infoSpan.style.color = 'var(--accent-color)';
+
+    item.appendChild(fileLink);
+    item.appendChild(infoSpan);
+
+    // (2) Logic Preview saat Hover
+    if (isPdf) {
+      item.addEventListener('mouseenter', () => {
+        // Hanya panggil showPreview jika file adalah PDF
+        showPreview(file.url); 
+      });
+    }
+
+    listDiv.appendChild(item);
+  });
+}
+</script>
